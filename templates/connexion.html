@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Connexion</title>
+    <style>
+        body { font-family: Arial; background: #1a5a2e; padding: 50px; }
+        .container { background: white; max-width: 400px; margin: auto; padding: 30px; border-radius: 10px; }
+        input { width: 100%; padding: 8px; margin: 5px 0 15px; border: 1px solid #ddd; border-radius: 5px; }
+        button { background: #1a5a2e; color: white; padding: 10px; border: none; border-radius: 5px; width: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔐 Connexion</h1>
+        <form method="POST">
+            <label>Email</label>
+            <input type="email" name="email" required>
+            
+            <label>Mot de passe</label>
+            <input type="password" name="password" required>
+            
+            <button type="submit">Se connecter</button>
+        </form>
+        <p style="text-align:center"><a href="/inscription">Pas encore inscrit ? Créer un compte</a></p>
+    </div>
+</body>
+</html>

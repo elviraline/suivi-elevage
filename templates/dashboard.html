@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard - Suivi Élevage</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: #f0f7f0; }
+        .navbar { background: #1a5a2e; color: white; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+        .logo { font-size: 1.5rem; font-weight: bold; }
+        .nav-links a { color: white; text-decoration: none; margin-left: 1.5rem; }
+        .container { max-width: 1400px; margin: 2rem auto; padding: 0 2rem; }
+        h1 { color: #1a5a2e; margin-bottom: 0.5rem; }
+        .subtitle { color: #666; margin-bottom: 2rem; }
+        
+        /* Grilles */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+        .stat-card { background: white; border-radius: 15px; padding: 1.5rem; text-align: center; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .stat-card h3 { font-size: 2rem; color: #1a5a2e; }
+        
+        .form-section { background: white; border-radius: 15px; padding: 1.5rem; margin-bottom: 2rem; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .form-section h2 { color: #1a5a2e; margin-bottom: 1rem; border-bottom: 2px solid #1a5a2e; padding-bottom: 0.5rem; }
+        .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+        label { display: block; font-weight: bold; margin-bottom: 0.3rem; color: #333; }
+        input, select, textarea { width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 8px; }
+        button { background: #1a5a2e; color: white; padding: 0.5rem 1rem; border: none; border-radius: 8px; cursor: pointer; }
+        button.danger { background: #dc3545; }
+        
+        .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+        .chart-card { background: white; border-radius: 15px; padding: 1.5rem; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        
+        .alert-card { background: #fff3cd; border-left: 4px solid #ffc107; padding: 1rem; margin-bottom: 1rem; border-radius: 8px; }
+        .alert-card.red { background: #f8d7da; border-left-color: #dc3545; }
+        
+        table { width: 100%; border-collapse: collapse; background: white; border-radius: 15px; overflow: hidden; }
+        th, td { padding: 0.75rem; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background: #1a5a2e; color: white; }
+        
+        .logout-btn { background: #dc3545; color: white; padding: 0.5rem 1rem; border-radius: 8px; text-decoration: none; }
+        
+        @media (max-width: 768px) { .charts-grid { grid-template-columns: 1fr; } .form-row { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">🐄 Suivi Sanitaire Élevage Cameroun 🇨🇲</div>
+        <div class="nav-links">
+            <span>👋 {{ nom }}</span>
+            <a href="/deconnexion" class="logout-btn">Déconnexion</a>
+        </div>
+    </nav>
+    
+    <div class="container">
+        <h1>📊 Tableau de bord</h1>
+        <p class="subtitle">Suivez la santé, la croissance et la reproduction de vos animaux</p>
+        
+        <!-- Statistiques -->
+        <div class="stats-grid" id="stats">
+            <div class="stat-card"><h3 id="totalObs">0</h3><p>Observations</p></div>
+            <div class="stat-card"><h3 id="alertesCount">0</h3><p>Alertes</p></div>
+            <div class="stat-card"><h3 id="animauxCount">0</h3><p>Animaux suivis</p></div>
+        </div>
+        
+        <!-- Météo -->
+        <div class="form-section" id="meteoDiv">
+            <h2>🌤️ Météo et conseils du jour</h2>
+            <div id="meteoContent">Chargement...</div>
+        </div>
+        
+        <!-- Alertes épidémio -->
+        <div class="form-section" id="alertesDiv">
+            <h2>🚨 Alertes épidémiologiques</h2>
+            <div id="alertesContent">Chargement...</div>
+        </div>
+        
+        <!-- Formulaire observation -->
+        <div class="form-section">
+            <h2>📝 Nouvelle observation sanitaire</h2>
+            <form id="obsForm">
+                <div class="form-row">
+                    <div><label>Type élevage</label><select id="type_elevage" required><option value="bovin">Bovin</option><option value="caprin">Caprin</option><option value="ovin">Ovin</option><option value="porcin">Porcin</option><option value="avicole">Avicole</option></select></div>
+                    <div><label>ID Animal</label><input type="text" id="animal_id" required placeholder="Ex: BV-001"></div>
+                    <div><label>Température (°C)</label><input type="number" step="0.1" id="temperature" required></div>
+                </div>
+                <div class="form-row">
+                    <div><label>Comportement</label><select id="comportement"><option value="normal">Normal</option><option value="abattu">Abattu</option><option value="agite">Agité</option></select></div>
+                    <div><label>Alimentation</label><select id="alimentation"><option value="normale">Normale</option><option value="reduite">Réduite</option><option value="nulle">Nulle</option></select></div>
+                </div>
+                <div class="form-row">
+                    <div><label>Symptômes</label><select id="symptomes"><option value="">Aucun</option><option value="toux">Toux</option><option value="diarrhee">Diarrhée</option><option value="boiterie">Boiterie</option><option value="fievre">Fièvre</option></select></div>
+                    <div><label>Maladie suspectée</label><input type="text" id="maladie" placeholder="Optionnel"></div>
+                </div>
+                <div><label>Traitement administré</label><textarea id="traitement" rows="2"></textarea></div>
+                <button type="submit">💾 Enregistrer l'observation</button>
+            </form>
+            <div id="obsMessage" style="margin-top:1rem;display:none;"></div>
+        </div>
+        
+        <!-- Suivi croissance -->
+        <div class="form-section">
+            <h2>⚖️ Suivi de croissance (pesée)</h2>
+            <form id="poidsForm">
+                <div class="form-row">
+                    <div><label>ID Animal</label><input type="text" id="poids_animal" required></div>
+                    <div><label>Poids (kg)</label><input type="number" step="0.1" id="poids" required></div>
+                    <div><label>Âge (jours)</label><input type="number" id="age" placeholder="Optionnel"></div>
+                </div>
+                <button type="submit">⚖️ Enregistrer la pesée</button>
+            </form>
+            <div id="croissanceMessage" style="margin-top:1rem;display:none;"></div>
+        </div>
+        
+        <!-- Reproduction -->
+        <div class="form-section">
+            <h2>🤰 Suivi de reproduction</h2>
+            <form id="reproForm">
+                <div class="form-row">
+                    <div><label>ID Animal</label><input type="text" id="repro_animal" required></div>
+                    <div><label>Type événement</label><select id="evenement"><option value="saillie">Saillie</option><option value="gestation">Gestation détectée</option><option value="mise_bas">Mise bas</option></select></div>
+                </div>
+                <div class="form-row">
+                    <div><label>Date</label><input type="date" id="repro_date"></div>
+                    <div><label>Nombre petits</label><input type="number" id="nb_petits" placeholder="Pour mise bas"></div>
+                </div>
+                <div><label>Complications</label><textarea id="complications" rows="2"></textarea></div>
+                <button type="submit">🤰 Enregistrer</button>
+            </form>
+            <div id="reproMessage" style="margin-top:1rem;display:none;"></div>
+        </div>
+        
+        <!-- Signalement maladie -->
+        <div class="form-section">
+            <h2>🚨 Signalement de maladie</h2>
+            <form id="signalerForm">
+                <div class="form-row">
+                    <div><label>Maladie suspectée</label><input type="text" id="maladie_signal" required></div>
+                    <div><label>Nb animaux malades</label><input type="number" id="nb_malades" value="1"></div>
+                    <div><label>Nb morts</label><input type="number" id="nb_morts" value="0"></div>
+                </div>
+                <button type="submit">📢 Signaler</button>
+            </form>
+            <div id="signalerMessage" style="margin-top:1rem;display:none;"></div>
+        </div>
+        
+        <!-- Graphiques -->
+        <div class="charts-grid">
+            <div class="chart-card"><h3>📈 Évolution des températures</h3><canvas id="tempChart"></canvas></div>
+            <div class="chart-card"><h3>📊 Répartition par type</h3><canvas id="typeChart"></canvas></div>
+        </div>
+        
+        <!-- Dernières observations -->
+        <div class="form-section">
+            <h2>📋 Dernières observations</h2>
+            <div style="overflow-x:auto;">
+                <table id="obsTable">
+                    <thead><tr><th>Date</th><th>Animal</th><th>Type</th><th>Temp.</th><th>Symptômes</th><th>Alerte</th></tr></thead>
+                    <tbody id="obsBody"></tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Prochaines mises bas -->
+        <div class="form-section">
+            <h2>📅 Prochaines mises bas prévues</h2>
+            <div id="prochainesMisesBas">Aucune</div>
+        </div>
+    </div>
+    
+    <script>
+        let tempChart, typeChart;
+        
+        // Charger les statistiques
+        async function loadStats() {
+            const r = await fetch('/api/stats');
+            const data = await r.json();
+            document.getElementById('totalObs').innerText = data.total_observations || 0;
+            document.getElementById('alertesCount').innerText = data.alertes_7j || 0;
+            document.getElementById('animauxCount').innerText = data.total_animaux || 0;
+        }
+        
+        // Charger la météo
+        async function loadMeteo() {
+            try {
+                const r = await fetch('/api/meteo');
+                const data = await r.json();
+                document.getElementById('meteoContent').innerHTML = `
+                    <div class="alert-card"><strong>🌡️ ${data.temperature}°C</strong> | 💧 ${data.humidite}% | ☔ ${data.pluie}mm<br>
+                    💧 ${data.conseil_eau}<br>🍽️ ${data.conseil_alimentation}</div>
+                `;
+            } catch(e) {
+                document.getElementById('meteoContent').innerHTML = '<div class="alert-card">Météo non disponible</div>';
+            }
+        }
+        
+        // Charger alertes épidémio
+        async function loadAlertes() {
+            const r = await fetch('/api/alertes');
+            const alertes = await r.json();
+            if(alertes.length === 0) {
+                document.getElementById('alertesContent').innerHTML = '<div class="alert-card">✅ Aucune alerte épidémio active</div>';
+            } else {
+                document.getElementById('alertesContent').innerHTML = alertes.map(a => `
+                    <div class="alert-card red"><strong>🚨 ${a.maladie}</strong> dans votre région !<br>📊 ${a.nb_signalements} signalements</div>
+                `).join('');
+            }
+        }
+        
+        // Charger les observations
+        async function loadObservations() {
+            const r = await fetch('/api/observations');
+            const obs = await r.json();
+            const tbody = document.getElementById('obsBody');
+            if(obs.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6">Aucune observation</td></tr>';
+            } else {
+                tbody.innerHTML = obs.map(o => `
+                    <tr>
+                        <td>${new Date(o.date).toLocaleDateString()}</td>
+                        <td>${o.animal_id}</td>
+                        <td>${o.type_elevage}</td>
+                        <td>${o.temperature}°C</td>
+                        <td>${o.symptomes || '-'}</td>
+                        <td>${o.alerte ? '⚠️' : '✓'}</td>
+                    </table>
+                `).join('');
+            }
+            
+            // Graphique températures
+            if(tempChart) tempChart.destroy();
+            const tempCtx = document.getElementById('tempChart').getContext('2d');
+            tempChart = new Chart(tempCtx, {
+                type: 'line',
+                data: { labels: obs.slice(0,10).map(o => o.animal_id), datasets: [{ label: 'Température (°C)', data: obs.slice(0,10).map(o => o.temperature), borderColor: '#1a5a2e', tension: 0.3 }] }
+            });
+            
+            // Graphique par type
+            if(typeChart) typeChart.destroy();
+            const types = {};
+            obs.forEach(o => types[o.type_elevage] = (types[o.type_elevage] || 0) + 1);
+            const typeCtx = document.getElementById('typeChart').getContext('2d');
+            typeChart = new Chart(typeCtx, {
+                type: 'bar',
+                data: { labels: Object.keys(types), datasets: [{ label: 'Nombre', data: Object.values(types), backgroundColor: '#1a5a2e' }] }
+            });
+        }
+        
+        // Envoi observation
+        document.getElementById('obsForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = {
+                animal_id: document.getElementById('animal_id').value,
+                type_elevage: document.getElementById('type_elevage').value,
+                temperature: parseFloat(document.getElementById('temperature').value),
+                comportement: document.getElementById('comportement').value,
+                alimentation: document.getElementById('alimentation').value,
+                symptomes: document.getElementById('symptomes').value,
+                maladie_suspectee: document.getElementById('maladie').value,
+                traitement: document.getElementById('traitement').value
+            };
+            const r = await fetch('/api/observation', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data) });
+            const res = await r.json();
+            const msg = document.getElementById('obsMessage');
+            if(res.success) {
+                msg.innerHTML = '✅ Observation enregistrée !';
+                msg.style.display = 'block';
+                setTimeout(() => msg.style.display = 'none', 3000);
+                document.getElementById('obsForm').reset();
+                loadObservations();
+                loadStats();
+            } else {
+                msg.innerHTML = '❌ Erreur: ' + res.error;
+                msg.style.display = 'block';
+            }
+        });
+        
+        // Envoi pesée
+        document.getElementById('poidsForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = {
+                animal_id: document.getElementById('poids_animal').value,
+                poids: parseFloat(document.getElementById('poids').value),
+                age_jours: document.getElementById('age').value || null
+            };
+            const r = await fetch('/api/pesee', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data) });
+            const res = await r.json();
+            const msg = document.getElementById('croissanceMessage');
+            msg.innerHTML = res.gmq ? `✅ Pesée enregistrée ! GMQ: ${res.gmq.toFixed(2)} kg/jour` : '✅ Pesée enregistrée (première)';
+            msg.style.display = 'block';
+            setTimeout(() => msg.style.display = 'none', 3000);
+            document.getElementById('poidsForm').reset();
+        });
+        
+        // Envoi reproduction
+        document.getElementById('reproForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = {
+                animal_id: document.getElementById('repro_animal').value,
+                evenement: document.getElementById('evenement').value,
+                date: document.getElementById('repro_date').value,
+                nombre_petits: document.getElementById('nb_petits').value,
+                complications: document.getElementById('complications').value
+            };
+            const r = await fetch('/api/reproduction', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data) });
+            const res = await r.json();
+            const msg = document.getElementById('reproMessage');
+            msg.innerHTML = '✅ Événement enregistré !';
+            msg.style.display = 'block';
+            setTimeout(() => msg.style.display = 'none', 3000);
+            document.getElementById('reproForm').reset();
+        });
+        
+        // Signalement maladie
+        document.getElementById('signalerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = {
+                maladie: document.getElementById('maladie_signal').value,
+                nb_malades: parseInt(document.getElementById('nb_malades').value),
+                nb_morts: parseInt(document.getElementById('nb_morts').value)
+            };
+            const r = await fetch('/api/signalement', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data) });
+            const res = await r.json();
+            const msg = document.getElementById('signalerMessage');
+            msg.innerHTML = res.message || '✅ Signalement enregistré';
+            msg.style.display = 'block';
+            setTimeout(() => msg.style.display = 'none', 5000);
+            if(res.seuil_atteint) loadAlertes();
+            document.getElementById('signalerForm').reset();
+        });
+        
+        // Chargement initial
+        loadStats();
+        loadMeteo();
+        loadAlertes();
+        loadObservations();
+        
+        // Rafraîchissement
+        setInterval(loadMeteo, 3600000);
+        setInterval(loadAlertes, 300000);
+    </script>
+</body>
+</html>

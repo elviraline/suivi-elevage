@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}Formulaire - Suivi Élevage{% endblock %}
+
+{% block content %}
+<div id="authAlert" class="alert" style="display:none;"></div>
+
+<div class="container" id="appContainer" style="display:none;">
+    <div class="form-card">
+        <h1>📝 Enregistrement sanitaire</h1>
+        <p class="subtitle">Saisissez les observations quotidiennes</p>
+        
+        <form id="observationForm">
+            <div class="form-group">
+                <label>Type d'élevage *</label>
+                <select id="type_elevage" required>
+                    <option value="bovin">🐂 Bovin</option>
+                    <option value="caprin">🐐 Caprin</option>
+                    <option value="ovin">🐑 Ovin</option>
+                    <option value="porcin">🐖 Porcin</option>
+                    <option value="avicole">🐔 Avicole</option>
+                </select>
+            </div>
+            
+            <div class="form-group"><label>🐏 ID Animal *</label><input type="text" id="animal_id" required></div>
+            
+            <div class="form-row">
+                <div class="form-group"><label>🌡️ Température (°C) *</label><input type="number" step="0.1" id="temperature" required></div>
+                <div class="form-group"><label>😐 Comportement</label><select id="comportement"><option value="normal">Normal</option><option value="abattu">Abattu</option><option value="agite">Agité</option></select></div>
+            </div>
+            
+            <div class="form-group"><label>🍽️ Alimentation</label><select id="alimentation"><option value="normale">Normale</option><option value="reduite">Réduite</option><option value="nulle">Nulle</option></select></div>
+            
+            <div class="form-group">
+                <label>🤒 Symptômes</label>
+                <div class="checkbox-group">
+                    <label><input type="checkbox" value="toux"> Toux</label>
+                    <label><input type="checkbox" value="diarrhee"> Diarrhée</label>
+                    <label><input type="checkbox" value="boiterie"> Boiterie</label>
+                    <label><input type="checkbox" value="fievre"> Fièvre</label>
+                </div>
+            </div>
+            
+            <div class="form-group"><label>🦠 Maladie suspectée</label><select id="maladie_suspectee"><option value="">-- Sélectionnez --</option></select></div>
+            
+            <div id="traitement_suggestions" style="display:none;" class="suggestions-card"></div>
+            
+            <div class="form-group"><label>💊 Traitement administré</label><textarea id="traitement" rows="3"></textarea></div>
+            
+            <div class="form-section"><h3>⚖️ Suivi croissance</h3>
+                <div class="form-group"><label>Poids (kg)</label><input type="number" step="0.1" id="poids"></div>
+            </div>
+            
+            <div class="form-section"><h3>🤰 Suivi reproduction</h3>
+                <div class="form-row">
+                    <div class="form-group"><label>Date saillie</label><input type="date" id="date_saillie"></div>
+                    <div class="form-group"><label>Date mise bas</label><input type="date" id="date_mise_bas"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>Nombre petits</label><input type="number" id="nombre_petits"></div>
+                    <div class="form-group"><label>Morts-nés</label><input type="number" id="nombre_morts_ne" value="0"></div>
+                </div>
+            </div>
+            
+            <div class="form-section"><h3>🚨 Signalement épidémio</h3>
+                <div class="form-group"><label>Signaler une maladie</label>
+                    <select id="signalement_maladie"><option value="">-- Sélectionnez --</option></select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>Nb animaux malades</label><input type="number" id="nb_malades" value="1"></div>
+                    <div class="form-group"><label>Nb morts</label><input type="number" id="nb_morts" value="0"></div>
+                </div>
+            </div>
+            
+            <button type="submit">💾 Enregistrer</button>
+        </form>
+        <div id="message" class="message"></div>
+    </div>
+    
+    <div class="info-card" id="meteoWidget"><h3>🌤️ Météo du jour</h3><div id="meteoContent">Chargement...</div></div>
+</div>
+{% endblock %}
